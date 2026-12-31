@@ -494,7 +494,12 @@ const Dashboard = ({ user, onLogout }: DashboardProps) => {
                       categoryId={category.id}
                       categoryName={category.display_name}
                       items={items[category.id] || []}
-                      onItemsChange={loadData}
+                      onItemsChange={async () => {
+                        const { data, error } = await supabase.from('items').select('*')
+                          .eq('category_id', category.id).order('order_index');
+                        if (error) throw error;
+                        setItems(current => ({ ...current, [category.id]: data || [] }));
+                      }}
                     />
                   ))}
                 </TabsContent>
